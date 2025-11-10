@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  mcp-server:
+    build: .
+    container_name: mcp_server
+    command: uv run server.py
+    ports:
+      - "8052:8052"   # example port your MCP server listens on
+    expose:
+      - "8052"           # internal network access
+    networks:
+      - backend
+    environment:
+      - ENV=production
+
+  fastapi-app:
+    build: .
+    container_name: fastapi_app
+    command: uv run uvicorn apps.main:app --host 0.0.0.0 --port 5000 --loop asyncio
+    ports:
+      - "5000:5000"
+    networks:
+      - backend
+    depends_on:
+      - mcp-server
+    environment:
+      - ENV=production
+
+networks:
+  backend:
+    driver: bridge
